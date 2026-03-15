@@ -92,6 +92,8 @@ const REEL_REVIEWS = [
 
 const MARQUEE = ["CROSSFIT", "WEIGHT TRAINING", "DIET PLAN", "STRETCHING", "CARDIO", "YOGA", "STRENGTH", "ENDURANCE"];
 
+const NEW_MARQUEE = ["STRENGTH", "POWER", "SPEED", "AGILITY", "ENDURANCE", "PERFORMANCE", "BALANCE", "MOBILITY", "FLEXIBILITY", "STAMINA", "RECOVERY"];
+
 const HOURS = [
   ["Monday", "6am – 10pm"], ["Tuesday", "6am – 10pm"], ["Wednesday", "6am – 10pm"],
   ["Thursday", "6am – 10pm"], ["Friday", "6am – 10pm"], ["Saturday", "6am – 10pm"], ["Sunday", "6am – 10pm"],
@@ -199,11 +201,11 @@ function Badge({ children }) {
 }
 
 /* ── MARQUEE BAR ───────────────────────────────────────── */
-function MarqueeBar({ reverse = false }) {
+function MarqueeBar({ reverse = false, items = MARQUEE }) {
   return (
     <div style={{ overflow: "hidden", borderTop: `1px solid ${GOLD}22`, borderBottom: `1px solid ${GOLD}22`, background: "#0d0d0d", padding: "12px 0" }}>
       <div style={{ display: "inline-flex", whiteSpace: "nowrap", animation: `${reverse ? "marqueeR" : "marquee"} 22s linear infinite` }}>
-        {[...MARQUEE, ...MARQUEE, ...MARQUEE, ...MARQUEE].map((item, i) => (
+        {[...items, ...items, ...items, ...items].map((item, i) => (
           <span key={i} style={{
             margin: "0 2rem", fontFamily: "'Bebas Neue',sans-serif",
             color: i % 2 === 0 ? GOLD : "#2a2a2a",
@@ -289,17 +291,17 @@ function BMISection() {
     const bmr = gender === "male"
       ? 10 * w + 6.25 * (h * 100) - 5 * a + 5
       : 10 * w + 6.25 * (h * 100) - 5 * a - 161;
-      
-    const actFactor = {"sedentary": 1.2, "light": 1.375, "moderate": 1.55, "active": 1.725, "very": 1.9}[activity] || 1.2;
+
+    const actFactor = { "sedentary": 1.2, "light": 1.375, "moderate": 1.55, "active": 1.725, "very": 1.9 }[activity] || 1.2;
     let tdee = bmr * actFactor;
-    
+
     if (goal === "lose") tdee -= 500;
     if (goal === "gain") tdee += 500;
-      
+
     const ideal = gender === "male"
       ? (50 + 2.3 * (h * 100 / 2.54 - 60)).toFixed(1)
       : (45.5 + 2.3 * (h * 100 / 2.54 - 60)).toFixed(1);
-      
+
     setRes({ bmi, cat, tdee: Math.round(tdee), ideal });
   };
 
@@ -343,7 +345,7 @@ function BMISection() {
                 </div>
                 <div>
                   <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.15em", marginBottom: 6 }}>Gender</label>
-                  <select value={gender} onChange={e => setGender(e.target.value)} style={{...inputStyle, appearance: "none"}} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"}>
+                  <select value={gender} onChange={e => setGender(e.target.value)} style={{ ...inputStyle, appearance: "none" }} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"}>
                     <option value="" disabled>Select a gender</option>
                     <option value="male">Male</option>
                     <option value="female">Female</option>
@@ -351,7 +353,7 @@ function BMISection() {
                 </div>
                 <div>
                   <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.15em", marginBottom: 6 }}>Activity Factor</label>
-                  <select value={activity} onChange={e => setActivity(e.target.value)} style={{...inputStyle, appearance: "none"}} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"}>
+                  <select value={activity} onChange={e => setActivity(e.target.value)} style={{ ...inputStyle, appearance: "none" }} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"}>
                     <option value="" disabled>Select an activity factor</option>
                     <option value="sedentary">Sedentary (little/no exercise)</option>
                     <option value="light">Light (exercise 1-3 times/week)</option>
@@ -362,7 +364,7 @@ function BMISection() {
                 </div>
                 <div>
                   <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.15em", marginBottom: 6 }}>I want...</label>
-                  <select value={goal} onChange={e => setGoal(e.target.value)} style={{...inputStyle, appearance: "none"}} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"}>
+                  <select value={goal} onChange={e => setGoal(e.target.value)} style={{ ...inputStyle, appearance: "none" }} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"}>
                     <option value="" disabled>I want (choose an option)</option>
                     <option value="lose">Lose Weight</option>
                     <option value="maintain">Maintain Weight</option>
@@ -381,11 +383,11 @@ function BMISection() {
               cursor: "pointer", clipPath: "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)",
               transition: "transform 0.2s, filter 0.2s", height: "100%", minHeight: "300px"
             }}
-             onMouseEnter={e => { e.currentTarget.style.filter = "brightness(1.1)"; e.currentTarget.style.transform = "scale(1.02)"; }}
-             onMouseLeave={e => { e.currentTarget.style.filter = "brightness(1)"; e.currentTarget.style.transform = "scale(1)"; }}>
-               {"CALCULATE".split("").map((l, i) => <span key={i} style={{ display: "block" }}>{l}</span>)}
-               <div style={{ height: "20px" }}></div>
-               {"BMI".split("").map((l, i) => <span key={i} style={{ display: "block", color: "#fff", textShadow: "1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000" }}>{l}</span>)}
+              onMouseEnter={e => { e.currentTarget.style.filter = "brightness(1.1)"; e.currentTarget.style.transform = "scale(1.02)"; }}
+              onMouseLeave={e => { e.currentTarget.style.filter = "brightness(1)"; e.currentTarget.style.transform = "scale(1)"; }}>
+              {"CALCULATE".split("").map((l, i) => <span key={i} style={{ display: "block" }}>{l}</span>)}
+              <div style={{ height: "20px" }}></div>
+              {"BMI".split("").map((l, i) => <span key={i} style={{ display: "block", color: "#fff", textShadow: "1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000" }}>{l}</span>)}
             </button>
           </SlideIn>
         </div>
@@ -813,7 +815,7 @@ export default function App() {
       </section>
 
       {/* ══ MARQUEE ══ */}
-      <MarqueeBar />
+      <MarqueeBar items={NEW_MARQUEE} />
 
       {/* ══ STATS ══ */}
       <section style={{ background: GOLD, padding: `clamp(1.5rem,4vw,2.5rem) ${px}` }}>
@@ -886,7 +888,7 @@ export default function App() {
       </section>
 
       {/* ══ MARQUEE REVERSE ══ */}
-      <MarqueeBar reverse />
+      <MarqueeBar reverse items={NEW_MARQUEE} />
 
       {/* ══ BMI CALCULATOR ══ */}
       <BMISection />
@@ -899,7 +901,7 @@ export default function App() {
               <div>
                 <p style={{ color: GOLD, fontWeight: 900, fontSize: "0.65rem", letterSpacing: "0.4em", marginBottom: 10 }}>◆ WHAT WE OFFER</p>
                 <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", color: "white", fontSize: "clamp(3rem,12vw,9rem)", lineHeight: 0.85, textTransform: "uppercase" }}>
-                  OUR<br /><span style={{ color: GOLD }}>SERVICES</span>
+                  WHY CHOOSE<br /><span style={{ color: GOLD }}>US</span>
                 </h2>
               </div>
               {SERVICES.length > 4 && (
@@ -1396,7 +1398,7 @@ export default function App() {
             </SlideIn>
 
             <SlideIn from="bottom" delay={0.1}>
-              <h4 style={{ color: GOLD, fontWeight: 900, fontSize: "0.6rem", letterSpacing: "0.35em", marginBottom: "clamp(1rem,2vw,1.5rem)", paddingBottom: 8, borderBottom: `1px solid ${GOLD}22`, textTransform: "uppercase" }}>Our Services</h4>
+              <h4 style={{ color: GOLD, fontWeight: 900, fontSize: "0.6rem", letterSpacing: "0.35em", marginBottom: "clamp(1rem,2vw,1.5rem)", paddingBottom: 8, borderBottom: `1px solid ${GOLD}22`, textTransform: "uppercase" }}>SERVICES</h4>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {["Personal Training", "Muscle Building", "Strength Training", "Weightloss Training", "Diet & Nutrition Planning", "Weight Loss & Fat Burn"].map(s => (
                   <a key={s} href="#" style={{ color: "#444", fontWeight: 700, fontSize: "clamp(0.75rem,1.3vw,0.85rem)", letterSpacing: "0.1em", textDecoration: "none", textTransform: "uppercase", transition: "color 0.2s" }}
