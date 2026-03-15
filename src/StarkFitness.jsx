@@ -13,7 +13,7 @@ const SERVICES = [
   { title: "Functional Training", tag: "FUNCTION", img: "/gymimages/SaveClip.App_625458300_18074721929523388_7079755728517590749_n.jpg" },
   { title: "Nutritional Consulting", tag: "NUTRITION", img: "/gymimages/SaveClip.App_625643384_18116651284611251_5776119944700010179_n.jpg" },
   { title: "Resistance Training", tag: "RESISTANCE", img: "/gymimages/SaveClip.App_632800036_18389954881195067_2892063644963731551_n.jpg" },
-  { title: "Strength & Conditioning", tag: "STRENGTH", img: "/gymimages/448877395_1141050020318200_8341287546382102307_n.jpg" },
+  { title: "Strength & Conditioning", tag: "STRENGTH", img: "/gymimages/gymlogo.jpg" },
   { title: "12 Week Body Transformation Challenge", tag: "CHALLENGE", img: "/gymimages/SaveClip.App_619901459_18007198115832645_179932287741954376_n.jpg" },
   { title: "Personal Training", tag: "1-ON-1", img: "/gymimages/SaveClip.App_621793559_17916775053256363_1756176958063908638_n.jpg" },
   { title: "High Altitude Training For Mountain Treks", tag: "ALTITUDE", img: "/gymimages/SaveClip.App_621898537_18028903379789046_6634177723671901136_n.jpg" },
@@ -275,109 +275,158 @@ function BMISection() {
   const [weight, setWeight] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("");
+  const [activity, setActivity] = useState("");
+  const [goal, setGoal] = useState("");
   const [res, setRes] = useState(null);
 
   const calc = () => {
     const h = parseFloat(height) / 100;
     const w = parseFloat(weight);
     const a = parseInt(age);
-    if (!h || !w || !a || !gender) { alert("Please fill all fields!"); return; }
+    if (!h || !w || !a || !gender || !activity || !goal) { alert("Please fill all fields!"); return; }
     const bmi = (w / (h * h)).toFixed(1);
     const cat = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Normal Weight" : bmi < 30 ? "Overweight" : "Obese";
     const bmr = gender === "male"
       ? 10 * w + 6.25 * (h * 100) - 5 * a + 5
       : 10 * w + 6.25 * (h * 100) - 5 * a - 161;
-    const tdee = Math.round(bmr * 1.55);
+      
+    const actFactor = {"sedentary": 1.2, "light": 1.375, "moderate": 1.55, "active": 1.725, "very": 1.9}[activity] || 1.2;
+    let tdee = bmr * actFactor;
+    
+    if (goal === "lose") tdee -= 500;
+    if (goal === "gain") tdee += 500;
+      
     const ideal = gender === "male"
       ? (50 + 2.3 * (h * 100 / 2.54 - 60)).toFixed(1)
       : (45.5 + 2.3 * (h * 100 / 2.54 - 60)).toFixed(1);
-    setRes({ bmi, cat, tdee, ideal });
+      
+    setRes({ bmi, cat, tdee: Math.round(tdee), ideal });
   };
 
   const inputStyle = {
-    width: "100%", background: "transparent", border: "none", borderBottom: `2px solid ${GOLD}33`,
-    color: "white", fontFamily: "'Bebas Neue',sans-serif", letterSpacing: "0.1em",
-    fontSize: "clamp(1rem,2.5vw,1.4rem)", paddingBottom: 10, outline: "none",
+    width: "100%", background: "#0a0a0a", border: `1px solid ${GOLD}33`,
+    color: "white", fontFamily: "'Rajdhani',sans-serif", fontWeight: 600,
+    fontSize: "clamp(0.9rem,2vw,1.1rem)", padding: "12px 16px", outline: "none",
+    transition: "border-color 0.3s",
   };
 
   return (
     <section style={{ background: "#050505", padding: "clamp(3rem,8vw,6rem) clamp(1rem,5vw,3rem)", position: "relative", overflow: "hidden" }}>
-      <div style={{
-        position: "absolute", inset: 0, pointerEvents: "none",
-        backgroundImage: `repeating-linear-gradient(0deg,transparent,transparent 39px,${GOLD}05 39px,${GOLD}05 40px),
-          repeating-linear-gradient(90deg,transparent,transparent 39px,${GOLD}05 39px,${GOLD}05 40px)`,
-      }} />
-      <div style={{ maxWidth: 1200, margin: "0 auto", position: "relative", zIndex: 1 }}>
-        <SlideIn from="bottom">
-          <p style={{ color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.4em", marginBottom: 12 }}>◆ HEALTH CHECK</p>
-          <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", color: "white", fontSize: "clamp(2.5rem,8vw,5rem)", lineHeight: 0.9, marginBottom: "clamp(1.5rem,4vw,2.5rem)", textTransform: "uppercase" }}>
-            KNOW YOUR <span style={{ color: GOLD }}>BMI</span>
-          </h2>
-        </SlideIn>
+      <div style={{ maxWidth: 1400, margin: "0 auto", position: "relative", zIndex: 1 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "clamp(2rem,5vw,4rem)", alignItems: "center" }}>
+          <div style={{ flex: "1 1 min(100%, 500px)" }}>
+            <SlideIn from="left">
+              <h2 style={{ fontFamily: "'Bebas Neue',sans-serif", color: "white", fontSize: "clamp(2.5rem,6vw,4.5rem)", lineHeight: 1, marginBottom: "1rem", textTransform: "uppercase" }}>
+                CALCULATE YOUR <span style={{ color: GOLD }}>BMI NOW!!</span>
+              </h2>
+              <h3 style={{ color: "white", fontSize: "clamp(1.1rem,2vw,1.4rem)", fontWeight: 700, marginBottom: "0.5rem" }}>
+                Welcome to Stark Fitness! We believe that
+              </h3>
+              <p style={{ color: "#888", fontSize: "clamp(0.9rem,1.5vw,1rem)", lineHeight: 1.6, marginBottom: "2rem" }}>
+                Your health is the main asset of your life. It encompasses our mind, body & soul.
+              </p>
+            </SlideIn>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: "clamp(1rem,3vw,2rem)", marginBottom: "clamp(1rem,3vw,1.5rem)" }}>
-          {[
-            { label: "HEIGHT / CM", val: height, set: setHeight, ph: "e.g. 175" },
-            { label: "WEIGHT / KG", val: weight, set: setWeight, ph: "e.g. 70" },
-            { label: "AGE", val: age, set: setAge, ph: "e.g. 25" },
-          ].map(({ label, val, set, ph }) => (
-            <div key={label}>
-              <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.65rem", letterSpacing: "0.3em", marginBottom: 8 }}>{label}</label>
-              <input type="number" value={val} onChange={e => set(e.target.value)} placeholder={ph}
-                style={inputStyle}
-                onFocus={e => e.target.style.borderBottomColor = GOLD}
-                onBlur={e => e.target.style.borderBottomColor = GOLD + "33"} />
-            </div>
-          ))}
-
-          <div>
-            <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.65rem", letterSpacing: "0.3em", marginBottom: 8 }}>GENDER</label>
-            <div style={{ display: "flex", gap: 8 }}>
-              {["male", "female"].map(g => (
-                <button key={g} onClick={() => setGender(g)} style={{
-                  flex: 1, padding: "10px 0", fontFamily: "'Bebas Neue',sans-serif",
-                  fontSize: "clamp(0.8rem,2vw,1rem)", letterSpacing: "0.15em",
-                  fontWeight: 900, textTransform: "uppercase", cursor: "pointer",
-                  border: "none", borderBottom: `2px solid ${gender === g ? GOLD : GOLD + "33"}`,
-                  background: gender === g ? GOLD + "12" : "transparent",
-                  color: gender === g ? GOLD : "#555",
-                  transition: "all 0.2s",
-                }}>
-                  {g === "male" ? "♂ MALE" : "♀ FEMALE"}
-                </button>
-              ))}
-            </div>
+            <SlideIn from="bottom" delay={0.1}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "1rem", marginBottom: "1.5rem" }}>
+                <div>
+                  <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.15em", marginBottom: 6 }}>Height / cm</label>
+                  <input type="number" value={height} onChange={e => setHeight(e.target.value)} placeholder="Height / cm" style={inputStyle} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"} />
+                </div>
+                <div>
+                  <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.15em", marginBottom: 6 }}>Weight / kg</label>
+                  <input type="number" value={weight} onChange={e => setWeight(e.target.value)} placeholder="Weight / kg" style={inputStyle} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"} />
+                </div>
+                <div>
+                  <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.15em", marginBottom: 6 }}>Age of you</label>
+                  <input type="number" value={age} onChange={e => setAge(e.target.value)} placeholder="Age of you" style={inputStyle} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"} />
+                </div>
+                <div>
+                  <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.15em", marginBottom: 6 }}>Gender</label>
+                  <select value={gender} onChange={e => setGender(e.target.value)} style={{...inputStyle, appearance: "none"}} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"}>
+                    <option value="" disabled>Select a gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.15em", marginBottom: 6 }}>Activity Factor</label>
+                  <select value={activity} onChange={e => setActivity(e.target.value)} style={{...inputStyle, appearance: "none"}} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"}>
+                    <option value="" disabled>Select an activity factor</option>
+                    <option value="sedentary">Sedentary (little/no exercise)</option>
+                    <option value="light">Light (exercise 1-3 times/week)</option>
+                    <option value="moderate">Moderate (exercise 3-5 times/week)</option>
+                    <option value="active">Active (exercise 6-7 times/week)</option>
+                    <option value="very">Very Active (hard exercise daily)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: "block", color: GOLD, fontWeight: 900, fontSize: "0.7rem", letterSpacing: "0.15em", marginBottom: 6 }}>I want...</label>
+                  <select value={goal} onChange={e => setGoal(e.target.value)} style={{...inputStyle, appearance: "none"}} onFocus={e => e.target.style.borderColor = GOLD} onBlur={e => e.target.style.borderColor = GOLD + "33"}>
+                    <option value="" disabled>I want (choose an option)</option>
+                    <option value="lose">Lose Weight</option>
+                    <option value="maintain">Maintain Weight</option>
+                    <option value="gain">Gain Muscle</option>
+                  </select>
+                </div>
+              </div>
+            </SlideIn>
           </div>
+
+          <SlideIn from="right" delay={0.2} className="bmi-btn-container">
+            <button onClick={calc} style={{
+              background: GOLD, border: "none", color: "#000", fontFamily: "'Bebas Neue',sans-serif",
+              fontSize: "clamp(1.5rem,3vw,2rem)", padding: "20px 10px", lineHeight: 1.2,
+              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+              cursor: "pointer", clipPath: "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)",
+              transition: "transform 0.2s, filter 0.2s", height: "100%", minHeight: "300px"
+            }}
+             onMouseEnter={e => { e.currentTarget.style.filter = "brightness(1.1)"; e.currentTarget.style.transform = "scale(1.02)"; }}
+             onMouseLeave={e => { e.currentTarget.style.filter = "brightness(1)"; e.currentTarget.style.transform = "scale(1)"; }}>
+               {"CALCULATE".split("").map((l, i) => <span key={i} style={{ display: "block" }}>{l}</span>)}
+               <div style={{ height: "20px" }}></div>
+               {"BMI".split("").map((l, i) => <span key={i} style={{ display: "block", color: "#fff", textShadow: "1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000" }}>{l}</span>)}
+            </button>
+          </SlideIn>
         </div>
 
-        <button onClick={calc} style={{
-          width: "100%", background: GOLD, color: "#000", fontFamily: "'Bebas Neue',sans-serif",
-          fontSize: "clamp(1rem,2.5vw,1.3rem)", letterSpacing: "0.2em", fontWeight: 900,
-          padding: "clamp(12px,2vw,18px) 0", textTransform: "uppercase", border: "none",
-          cursor: "pointer", clipPath: "polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%)",
-          marginBottom: "clamp(1rem,3vw,2rem)", transition: "filter 0.2s",
-        }}
-          onMouseEnter={e => e.target.style.filter = "brightness(1.15)"}
-          onMouseLeave={e => e.target.style.filter = "brightness(1)"}>
-          CALCULATE BMI
-        </button>
-
         {res && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))", gap: "clamp(0.5rem,2vw,1rem)" }}>
-            {[
-              { label: "BMI SCORE", val: res.bmi, gold: true },
-              { label: "CATEGORY", val: res.cat, gold: false },
-              { label: "IDEAL WEIGHT", val: res.ideal + " kg", gold: false },
-              { label: "DAILY CALORIES", val: res.tdee + " kcal", gold: false },
-            ].map(({ label, val, gold }) => (
-              <div key={label} style={{ padding: "clamp(12px,2vw,20px)", borderLeft: `3px solid ${GOLD}`, background: GOLD + "08" }}>
-                <div style={{ color: GOLD + "99", fontWeight: 900, fontSize: "0.6rem", letterSpacing: "0.3em", marginBottom: 6 }}>{label}</div>
-                <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(1.4rem,4vw,2.2rem)", color: gold ? GOLD : "white" }}>{val}</div>
-              </div>
-            ))}
-          </div>
+          <SlideIn from="bottom">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "1rem", marginTop: "2rem", borderTop: `1px solid ${GOLD}33`, paddingTop: "2rem" }}>
+              {[
+                { label: "BMI SCORE", val: res.bmi, gold: true },
+                { label: "CATEGORY", val: res.cat, gold: false },
+                { label: "IDEAL WEIGHT", val: res.ideal + " kg", gold: false },
+                { label: "DAILY CALORIES", val: res.tdee + " kcal*", gold: false },
+              ].map(({ label, val, gold }) => (
+                <div key={label} style={{ padding: "16px", borderLeft: `3px solid ${GOLD}`, background: GOLD + "08" }}>
+                  <div style={{ color: GOLD + "99", fontWeight: 900, fontSize: "0.6rem", letterSpacing: "0.3em", marginBottom: 6 }}>{label}</div>
+                  <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(1.6rem,4vw,2.2rem)", color: gold ? GOLD : "white", lineHeight: 1 }}>{val}</div>
+                </div>
+              ))}
+            </div>
+            {res.tdee && <p style={{ color: "#666", fontSize: "0.75rem", marginTop: "1rem", fontStyle: "italic" }}>* Estimated daily calories to achieve your selected goal.</p>}
+          </SlideIn>
         )}
       </div>
+      <style>{`
+        @media (max-width: 768px) {
+          .bmi-btn-container button {
+            flex-direction: row !important;
+            min-height: auto !important;
+            height: auto !important;
+            padding: 15px !important;
+            width: 100%;
+          }
+          .bmi-btn-container button span {
+            display: inline-block !important;
+          }
+          .bmi-btn-container button div {
+            height: auto !important;
+            width: 10px;
+          }
+        }
+      `}</style>
     </section>
   );
 }
@@ -632,7 +681,7 @@ export default function App() {
       }}>
         <div style={{ maxWidth: 1400, margin: "0 auto", padding: `clamp(10px,2vw,18px) ${px}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <img src="/public/gymimages/448877395_1141050020318200_8341287546382102307_n.jpg" alt="S" style={{ width: 42, height: 42, borderRadius: "50%", border: `2px solid ${GOLD}`, objectFit: "cover", flexShrink: 0 }} />
+            <img src="/gymimages/gymlogo.jpg" alt="S" style={{ width: 42, height: 42, borderRadius: "50%", border: `2px solid ${GOLD}`, objectFit: "cover", flexShrink: 0 }} />
             <div>
               <div style={{ fontFamily: "'Bebas Neue',sans-serif", color: "white", fontSize: "clamp(1rem,2.5vw,1.4rem)", letterSpacing: "0.08em", lineHeight: 1 }}>STARK FITNESS</div>
               <div style={{ color: GOLD, fontWeight: 900, fontSize: "clamp(0.55rem,1vw,0.65rem)", letterSpacing: "0.4em" }}>STUDIO</div>
@@ -661,7 +710,7 @@ export default function App() {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             {wide && (
               <button onClick={() => {
-                document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                window.open('https://wa.me/919916599850', '_blank');
               }} style={{
                 background: GOLD, color: "#000", fontFamily: "'Bebas Neue',sans-serif",
                 fontSize: "clamp(0.7rem,1.2vw,0.9rem)", letterSpacing: "0.2em", fontWeight: 900,
@@ -838,6 +887,9 @@ export default function App() {
 
       {/* ══ MARQUEE REVERSE ══ */}
       <MarqueeBar reverse />
+
+      {/* ══ BMI CALCULATOR ══ */}
+      <BMISection />
 
       {/* ══ SERVICES ══ */}
       <section id="services" style={{ background: "#080808", padding: `${sec} ${px}` }}>
